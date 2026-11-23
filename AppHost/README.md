@@ -285,6 +285,31 @@ Runs [Key Connector](https://github.com/bitwarden/key-connector) from a `key-con
 
 Start `key-connector` from the dashboard after `identity`. It accepts CORS requests only from `https://localhost:<web frontend port>`, so open the web vault on `localhost`, and set the organization's Key Connector URL to `http://localhost:<KeyConnector:Port>`.
 
+### Key Connector
+
+Runs [Key Connector](https://github.com/bitwarden/key-connector) alongside the server services.
+Requires the `key-connector` repo cloned as a sibling to `server`. If the project file is not found,
+the AppHost skips the resource.
+
+1. Complete the Key Connector
+   [setup guide](https://contributing.bitwarden.com/getting-started/business/key-connector) so that
+   its own user secrets hold the certificate (`bwkc.pfx`) and `database.json` settings. The AppHost
+   does not manage these secrets.
+
+2. If the repo is not at `../../key-connector`, override the path:
+
+   ```bash
+   dotnet user-secrets set "KeyConnector:ProjectPath" "<path/to/KeyConnector.csproj>"
+   ```
+
+3. Run `dotnet run` as normal. The `key-connector` resource starts with **explicit start** — start
+   it from the Aspire dashboard after `identity` is running.
+
+The AppHost sets Key Connector's `identityServerUri` to the local identity service and its
+`webVaultUri` to `https://localhost:<web frontend port>`. Key Connector allows CORS requests only
+from that origin, so open the web vault on `localhost`, not `WebFrontend:Url`. Both values follow
+self-hosted mode. Set the organization's Key Connector URL to `http://localhost:5000`.
+
 ### Ngrok (Billing Webhook Tunneling)
 
 Exposes the billing service through a public ngrok tunnel, useful for testing Stripe webhooks
